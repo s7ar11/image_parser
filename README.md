@@ -1,15 +1,52 @@
-# Как использовать `image_parser.py`
+# Broken Image Checker
 
-`python3 image_parser.py --base_url {your base url}{} --start_page {your start page id} --end_page {your end page id} --output_file {your output .txt file}`
+A small command-line tool that walks through a range of paginated pages and reports every image that fails to load.
 
-`python3 image_parser.py -u {your base url} -s {your start page id} -e {your end page id} -o {your output .txt file}`
+![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 
-`image_parser.py` - Имя Python-файла 
+## What it does
 
-`-u` `--base_url `- ссылка на которой нужно найти битые изображения( фигурные скобки нужны для того что бы код подставлял страницы)
+- Takes a URL template where `{}` is replaced by the page number
+- Parses every `<img>` tag on each page
+- Resolves both absolute and relative `src` URLs
+- Requests each image and treats any non-200 response as broken
+- Writes results as `page_url >> image_url` into a text file
 
-`-s` `--start_page` - начальная страница
+## Requirements
 
-`-e` `--end_page` - послядняя страница
+- Python 3.8+
+- `requests`, `beautifulsoup4`
 
-`-o` ` --output_file` {your output .txt file} -  Имя файла в котором сохраятся ссылки на битые изображения
+```bash
+pip install requests beautifulsoup4
+```
+
+## Usage
+
+```bash
+python3 image_parser.py -u "https://example.com/page/{}" -s 1 -e 50 -o broken_images.txt
+```
+
+| Flag | Meaning |
+|---|---|
+| `-u`, `--base_url` | URL template; `{}` is replaced by the page number |
+| `-s`, `--start_page` | First page to scan |
+| `-e`, `--end_page` | Last page to scan |
+| `-o`, `--output_file` | Output file (default: `broken_images.txt`) |
+
+## Example output
+
+```
+https://example.com/page/12 >> https://example.com/img/missing.jpg
+https://example.com/page/37 >> https://example.com/img/old-banner.png
+```
+
+## Limitations
+
+- Sequential requests, one page at a time — no concurrency
+- No retries or configurable timeouts; built for small sites and one-off audits
+
+## Related
+
+- [Django_parser](https://github.com/s7ar11/Django_parser) — the same idea behind a web form
+- [image_parser_V2](https://github.com/s7ar11/image_parser_V2) — rewrite in progress
